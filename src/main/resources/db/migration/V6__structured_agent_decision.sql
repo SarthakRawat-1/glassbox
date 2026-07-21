@@ -1,0 +1,1 @@
+ALTER TABLE decision_log ADD COLUMN IF NOT EXISTS decision_payload JSONB NOT NULL DEFAULT '{}'::JSONB;

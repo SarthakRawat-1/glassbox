@@ -1,0 +1,156 @@
+spring:
+  application:
+    name: glassbox
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:26257/glassbox?sslmode=disable}
+    username: ${DATABASE_USERNAME:root}
+    password: ${DATABASE_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DATABASE_MAX_POOL_SIZE:10}
+      connection-timeout: 30000
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: ${REDIS_TIMEOUT:2s}
+  threads:
+    virtual:
+      enabled: true
+  ai:
+    bedrock:
+      aws:
+        region: ${AWS_REGION:us-east-1}
+        access-key: ${AWS_ACCESS_KEY_ID:}
+        secret-key: ${AWS_SECRET_ACCESS_KEY:}
+        session-token: ${AWS_SESSION_TOKEN:}
+      converse:
+        chat:
+          model: ${BEDROCK_CHAT_MODEL:anthropic.claude-3-5-sonnet-20241022-v2:0}
+          options:
+            model: ${BEDROCK_CHAT_MODEL:anthropic.claude-3-5-sonnet-20241022-v2:0}
+      titan:
+        embedding:
+          model: ${BEDROCK_EMBEDDING_MODEL:amazon.titan-embed-text-v2:0}
+    model:
+      chat: ${SPRING_AI_CHAT_MODEL:none}
+      embedding: ${SPRING_AI_EMBEDDING_MODEL:none}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+glassbox:
+  demo-admin:
+    enabled: ${DEMO_ADMIN_ENABLED:false}
+    email: ${DEMO_ADMIN_EMAIL:admin@example.com}
+    display-name: ${DEMO_ADMIN_DISPLAY_NAME:Demo Admin}
+    password: ${DEMO_ADMIN_PASSWORD:}
+  security:
+    jwt-secret: ${JWT_SECRET:dev-only-change-me-dev-only-change-me}
+    token-ttl-minutes: ${JWT_TTL_MINUTES:480}
+  redis:
+    enabled: ${REDIS_ENABLED:false}
+    key-prefix: ${REDIS_KEY_PREFIX:glassbox}
+    embedding-cache-ttl-minutes: ${REDIS_EMBEDDING_CACHE_TTL_MINUTES:1440}
+    rate-limit-window-seconds: ${REDIS_RATE_LIMIT_WINDOW_SECONDS:60}
+    auth-limit: ${REDIS_AUTH_RATE_LIMIT:20}
+    write-limit: ${REDIS_WRITE_RATE_LIMIT:60}
+    read-limit: ${REDIS_READ_RATE_LIMIT:180}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  memory:
+    top-k: ${MEMORY_TOP_K:5}
+    recent-turns: ${MEMORY_RECENT_TURNS:10}
+    consolidation-inactive-hours: ${CONSOLIDATION_INACTIVE_HOURS:1}
+  bedrock:
+    embedding-model-id: ${BEDROCK_EMBEDDING_MODEL:amazon.titan-embed-text-v2:0}
+    embedding-dimensions: ${BEDROCK_EMBEDDING_DIMENSIONS:1024}
+    enabled: ${BEDROCK_ENABLED:false}
+    chat-tools-enabled: ${BEDROCK_CHAT_TOOLS_ENABLED:false}
+  ollama:
+    base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+    embedding-model: ${OLLAMA_EMBEDDING_MODEL:qwen3-embedding:0.6b}
+    embedding-dimensions: ${OLLAMA_EMBEDDING_DIMENSIONS:1024}
+    enabled: ${OLLAMA_ENABLED:true}
+  taxonomy:
+    services:
+      checkout:
+        aliases: [checkout, checkout-api, cart, cart-service, purchase, purchase-flow, order-placement]
+        owners: [commerce-platform]
+        dependencies: [payments, inventory, orders]
+      payments:
+        aliases: [payment, payments, payment-gateway, gateway, processor, stripe, charge-flow, card-auth]
+        owners: [payments-platform]
+        dependencies: [billing, checkout]
+      orders:
+        aliases: [order, orders, order-api, order-service, fulfillment]
+        owners: [commerce-platform]
+        dependencies: [checkout, inventory, shipping]
+      inventory:
+        aliases: [inventory, stock, availability, warehouse, sku-service]
+        owners: [supply-platform]
+        dependencies: [catalog, orders]
+      search:
+        aliases: [search, search-api, search-index, query-service, elastic, opensearch]
+        owners: [discovery-platform]
+        dependencies: [catalog]
+      notifications:
+        aliases: [notification, notifications, email, sms, push, webhook]
+        owners: [engagement-platform]
+        dependencies: [identity]
+      identity:
+        aliases: [identity, auth, login, oauth, sso, sessions]
+        owners: [identity-platform]
+        dependencies: []
+      billing:
+        aliases: [billing, invoice, invoices, subscription, renewal]
+        owners: [payments-platform]
+        dependencies: [payments]
+      shipping:
+        aliases: [shipping, shipment, carrier, delivery, tracking]
+        owners: [fulfillment-platform]
+        dependencies: [orders]
+      catalog:
+        aliases: [catalog, product, products, sku, pricing]
+        owners: [catalog-platform]
+        dependencies: [search, inventory]
+      support:
+        aliases: [support, crm, helpdesk, ticketing, customer-support]
+        owners: [customer-ops]
+        dependencies: [identity]
+  mcp:
+    endpoint: ${COCKROACH_MCP_ENDPOINT:https://cockroachlabs.cloud/mcp}
+    cluster-id: ${COCKROACH_MCP_CLUSTER_ID:}
+    api-key: ${COCKROACH_MCP_API_KEY:}
+    enabled: ${COCKROACH_MCP_ENABLED:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  structured:
+    format:
+      console: ecs
+
+---
+spring:
+  config:
+    activate:
+      on-profile: cockroach-cloud
+  datasource:
+    url: ${COCKROACH_CLOUD_DATABASE_URL}
+    username: ${COCKROACH_CLOUD_DATABASE_USERNAME}
+    password: ${COCKROACH_CLOUD_DATABASE_PASSWORD}
