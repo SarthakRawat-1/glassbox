@@ -29,7 +29,9 @@ public class McpClientConfig {
             throw new IllegalStateException("COCKROACH_MCP_API_KEY is required for server-side CockroachDB Cloud MCP access");
         }
 
-        URI endpoint = URI.create(mcp.endpoint());
+        String clusterId = mcp.clusterId().trim();
+        String apiKey = mcp.apiKey().trim();
+        URI endpoint = URI.create(mcp.endpoint().trim());
         String baseUrl = endpoint.getScheme() + "://" + endpoint.getAuthority();
         String path = StringUtils.hasText(endpoint.getPath()) ? endpoint.getPath() : "/mcp";
 
@@ -37,8 +39,8 @@ public class McpClientConfig {
                 .endpoint(path)
                 .connectTimeout(Duration.ofSeconds(20))
                 .httpRequestCustomizer((builder, method, uri, body, context) -> builder
-                        .header("mcp-cluster-id", mcp.clusterId())
-                        .header("Authorization", "Bearer " + mcp.apiKey()))
+                        .header("mcp-cluster-id", clusterId)
+                        .header("Authorization", "Bearer " + apiKey))
                 .build();
 
         McpSyncClient client = McpClient.sync(transport)

@@ -9,6 +9,17 @@ public final class DotenvLoader {
     }
 
     public static void load() {
+        for (java.util.Map.Entry<String, String> envEntry : System.getenv().entrySet()) {
+            String key = envEntry.getKey();
+            String value = envEntry.getValue();
+            if (value != null) {
+                String trimmed = value.trim();
+                if (!trimmed.equals(value)) {
+                    System.setProperty(key, trimmed);
+                }
+            }
+        }
+
         Dotenv dotenv = Dotenv.configure()
                 .ignoreIfMalformed()
                 .ignoreIfMissing()
@@ -17,7 +28,8 @@ public final class DotenvLoader {
         for (DotenvEntry entry : dotenv.entries()) {
             String key = entry.getKey();
             if (System.getenv(key) == null && System.getProperty(key) == null) {
-                System.setProperty(key, entry.getValue());
+                String value = entry.getValue();
+                System.setProperty(key, value != null ? value.trim() : null);
             }
         }
         mapSpringProperty("SPRING_PROFILES_ACTIVE", "spring.profiles.active");

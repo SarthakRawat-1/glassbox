@@ -4,6 +4,9 @@
 
 It is intentionally built as a production-style Java backend with a separate Next.js frontend: a Spring Boot monolith owns the incident workflow, memory pipeline, retrieval, replay, audit, auth, and integrations, while the frontend presents the system as a premium operational workspace.
 
+[![Watch Demo](https://img.shields.io/badge/Watch-Demo-red?style=for-the-badge&logo=youtube)](https://youtu.be/56Jt2nIGBsU)
+
+
 ## Core Capabilities
 
 ### 1. Incident Workspace
@@ -360,3 +363,12 @@ npm run build
 ```
 
 The repository includes a Testcontainers CockroachDB integration test for schema creation, vector search, and replay historical reads. It is annotated with `disabledWithoutDocker = true`, so it runs when Docker is available and skips when Docker is not available.
+
+## Deployment
+
+The application is deployed on AWS infrastructure:
+
+- **Backend:** Deployed on an Amazon EC2 instance (HTTP).
+- **Frontend:** Hosted on AWS Amplify (HTTPS).
+- **Mixed Content Routing:** To prevent browser mixed-content blocks (since AWS Amplify serves the UI over HTTPS, while the EC2 backend serves over HTTP), Amazon CloudFront is configured as a reverse proxy in front of the EC2 instance. This routes frontend API requests through a secure CloudFront HTTPS endpoint, enabling secure client-server communication.
+
